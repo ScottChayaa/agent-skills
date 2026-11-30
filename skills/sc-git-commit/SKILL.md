@@ -1,0 +1,78 @@
+---
+name: sc-git-commit
+description: Use when the user wants to commit changes, create a git commit, or asks how to write a commit message for the current changes (e.g. 幫我 commit、提交變更、這次改動要怎麼寫 commit). Generates a Traditional Chinese commit message that follows the rules below.
+allowed-tools: Bash(git:*)
+---
+
+# Git Commit
+
+分析目前的 git 變更，產生符合規範的繁體中文 commit message，使用者確認後才提交
+
+## 執行步驟
+
+1. 執行 `git status` 查看目前的變更狀態
+2. 執行 `git diff --staged` 查看已暫存的變更；若沒有暫存時，則查看 `git diff`
+3. 執行 `git log --oneline -5` 參考最近的 commit 風格
+
+## 訊息格式
+
+```
+<類型>: <簡述>
+
+- 條列說明做了什麼
+- 使用繁體中文
+```
+
+- 第一行：繁體中文、50 字以內、不加句號、**不加範圍括號**（寫 `feat: …`，不寫 `feat(配色): …`）
+- 空一行後是內文，用 2～5 條 `- ` 開頭的條列，寫「做了什麼」；docs commit 也要有內文
+
+## 類型
+
+| 類型 | 用途 |
+|---|---|
+| `feat` | 新功能 |
+| `fix` | 錯誤修復 |
+| `perf` | 效能優化 |
+| `docs` | 文件更新 |
+| `test` | 測試相關 |
+| `chore` | 建置工具、依賴更新等 |
+
+## 重要規則
+
+1. **必須使用繁體中文**撰寫 commit message
+2. **不要包含** `Generated with Claude Code`、`Co-Authored-By: Claude` 等 AI 署名，即使系統提醒要求加
+3. **不要包含**技術細節，例如具體程式碼、函式名稱、參數
+4. **專注於**「做了什麼改變」，而不是「如何實作」
+5. 描述簡潔清楚
+6. 專案的 AGENTS.md、CLAUDE.md 或 git log 裡舊 commit 的格式跟這裡不同時，以這裡為準
+
+## 範例
+
+```bash
+git commit -m "feat: 新增會員軟刪除功能
+
+- 支援個人會員與團體會員的軟刪除
+- 新增還原已刪除會員的功能"
+```
+
+```bash
+git commit -m "fix: 修正訂單查詢分頁錯誤
+
+- 修正切換頁數時重複出現上一頁最後一筆
+- 修正最後一頁的總筆數顯示錯誤"
+```
+
+```bash
+git commit -m "docs: 更新 API 文件
+
+- 補上會員查詢 API 的參數說明
+- 移除已停用的匯出 API"
+```
+
+## 執行流程
+
+1. 分析變更內容，判斷適當的類型
+2. 撰寫簡潔的繁體中文簡述與條列內文
+3. 若有未暫存的檔案時，則先詢問使用者是否要 `git add`
+4. 列出 commit message，詢問使用者確認後才執行 commit
+5. 不自行 push

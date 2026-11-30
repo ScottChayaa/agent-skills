@@ -1,0 +1,56 @@
+# agent-skills
+
+個人維護的 AI agent skills，Claude Code、Codex、Gemini CLI 等工具共用，用 [skills CLI](https://github.com/vercel-labs/skills) 從這個 repo 安裝
+
+## Skill 清單
+
+| Skill | 用途 | 文件 | 備註 |
+| --- | --- | --- | --- |
+| sc-git-commit | 分析目前的 git 變更，產生繁體中文、符合規範的 commit message | [使用說明](skills/sc-git-commit/README.md) | 可用 `/sc-git-commit` 呼叫；要求提交時 AI 也會自動套用 |
+| sc-obsidian-read | 從 Obsidian vault 找出與目前任務相關的筆記，整理成參考摘要再做事 | [使用說明](skills/sc-obsidian-read/README.md) | 第一次使用時引導設定 vault 路徑 |
+| sc-obsidian-record | 把對話整理成 Obsidian 筆記或工作日誌，確認大綱後寫入並 commit | [使用說明](skills/sc-obsidian-record/README.md) | 要和 sc-obsidian-read、sc-git-commit 一起安裝 |
+
+## 安裝
+
+### 準備環境
+
+- Node.js 20 以上（用來執行 `npx`）
+
+### 安裝 skill
+
+```bash
+npx skills add ScottChayaa/agent-skills
+```
+
+依畫面選擇要裝的 skill 與 AI 工具，安裝範圍（Installation scope）選 **Global**，所有專案都能用
+
+不想逐項選擇時，一次裝好全部 3 個：
+
+```bash
+npx skills add ScottChayaa/agent-skills -g -s sc-git-commit -s sc-obsidian-read -s sc-obsidian-record -y
+```
+
+- 安裝後重新啟動 AI 工具，或開一個新對話，新的 skill 才會載入
+- sc-obsidian-record 會讀 sc-obsidian-read 與 sc-git-commit 的檔案，三個要裝在同一個範圍
+
+## 更新
+
+```bash
+npx skills update --global <skill-name>
+```
+
+## 移除
+
+```bash
+npx skills remove --global <skill-name>
+```
+
+`<skill-name>` 換成「Skill 清單」裡的名稱，例如 `sc-git-commit`；多個用空白隔開
+
+## 維護
+
+- skill 名稱一律加 `sc-` 前綴，跟官方或其他人的 skill 區分，也避免安裝時撞名
+- 每個 skill 放在 `skills/<名稱>/`，有 `SKILL.md`（給 AI 讀）與 `README.md`（給人讀的使用說明）；需要事先設定的，另外寫 `SETUP.md`
+- skill 之間引用檔案時用相對路徑，例如 `../sc-git-commit/SKILL.md`，不寫死安裝位置
+- 新增 skill 後，更新上面的「Skill 清單」
+- 這是公開 repo，不放任何機密；vault 路徑、API Key 這類資料一律存在各自電腦的設定檔或環境變數
