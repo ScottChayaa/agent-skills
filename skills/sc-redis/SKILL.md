@@ -16,20 +16,19 @@ description: Use when the user asks to connect to, look up, inspect or debug dat
 | 結果 | 處理 |
 | --- | --- |
 | 有版本號 | 直接使用，記下版本：7.2 以上才有 `--count` |
-| Windows 找不到（`is not recognized`） | 再試 `wsl redis-cli --version`；有的話，之後的指令都走 WSL（見第 2 節） |
-| 都找不到 | 停下來，依 [SETUP.md](SETUP.md) 第 1 節引導使用者安裝 |
+| 找不到（`command not found`、`is not recognized`） | 停下來，依 [SETUP.md](SETUP.md) 第 1 節引導使用者安裝 |
 
 引導安裝時，先停下原本的查詢：
 
-1. 依作業系統只給對應的那一段，Windows 先看有沒有 scoop（`scoop --version`），有就推薦 scoop，沒有才推薦 WSL
+1. 依作業系統只給對應的那一段；Windows 用 scoop 安裝，先執行 `scoop --version`，沒有 scoop 時，先引導安裝 scoop
 2. 安裝會改動系統，一定先問使用者：
-   - 不需要密碼或系統管理員權限的（`scoop install`、`brew install`）：問使用者要自己執行還是由你代為執行
-   - 需要 `sudo` 密碼（apt、dnf），或系統管理員權限與重開機（`wsl --install`）的：請使用者自己在終端機執行，你只給指令
-3. 使用者說裝好後，重新執行 `redis-cli --version`（WSL 為 `wsl redis-cli --version`），有版本號才繼續原本的查詢
+   - `scoop install`、`brew install`：問使用者要自己執行還是由你代為執行
+   - 安裝 scoop 本身（會下載並執行 scoop 官方的安裝腳本），以及需要 `sudo` 密碼的指令（apt、dnf）：請使用者自己在終端機執行，你只給指令
+3. 使用者說裝好後，重新執行 `redis-cli --version`，有版本號才繼續原本的查詢；Windows 剛裝好 scoop 時，AI 工具的 PATH 可能還沒更新，改用完整路徑 `$env:USERPROFILE\scoop\shims\redis-cli.exe`，或請使用者重開 AI 工具
 
 ## 1. 選定連線
 
-設定檔是 `~/.config/sc-redis.json`（Windows 為 `%USERPROFILE%\.config\sc-redis.json`，redis-cli 走 WSL 時也讀這個，不是 WSL 裡的 `~`），分三層：
+設定檔是 `~/.config/sc-redis.json`（Windows 為 `%USERPROFILE%\.config\sc-redis.json`），分三層：
 
 ```json
 {
@@ -117,17 +116,9 @@ REDISCLI_AUTH="$SC_REDIS_PASSWORD_STARMALL_RD_SESSION" redis-cli -h 10.0.0.11 -p
 $env:REDISCLI_AUTH = [Environment]::GetEnvironmentVariable('SC_REDIS_PASSWORD_STARMALL_RD_SESSION','User'); redis-cli -h 10.0.0.11 -p 6379 -n 2 PING; Remove-Item Env:REDISCLI_AUTH
 ```
 
-**Windows，redis-cli 只在 WSL 裡**：多設 `WSLENV`，讓變數傳進 WSL
-
-```powershell
-$w = $env:WSLENV; $env:REDISCLI_AUTH = [Environment]::GetEnvironmentVariable('SC_REDIS_PASSWORD_STARMALL_RD_SESSION','User'); $env:WSLENV = "REDISCLI_AUTH/u:$w"; wsl redis-cli -h 10.0.0.11 -p 6379 -n 2 PING; Remove-Item Env:REDISCLI_AUTH; $env:WSLENV = $w
-```
-
 - Windows 上的 Git Bash 讀不到剛設定的使用者環境變數，一律用 PowerShell 寫法
-- 走 WSL 時，`cacert` 這類檔案路徑要換成 WSL 路徑，例如 `C:\certs\ca.pem` → `/mnt/c/certs/ca.pem`
-- 走 WSL 時，`127.0.0.1`／`localhost` 指的是 WSL 自己，連不到 Windows 上的 Redis（WSL2 預設的 NAT 模式）；遇到這種連線失敗時，告訴使用者原因，請使用者改用 Windows 原生的 redis-cli，或提供 Windows 主機在 WSL 看得到的 IP
 - PowerShell 顯示的中文是亂碼時，在指令最前面加 `[Console]::OutputEncoding = [Text.Encoding]::UTF8;`
-- 指令最後的 `Remove-Item`（與還原 `WSLENV`）不能省，避免密碼留在之後的指令裡；不帶密碼的指令（例如問沒有密碼的 Sentinel）前面先加 `Remove-Item Env:REDISCLI_AUTH -ErrorAction SilentlyContinue;`
+- 指令最後的 `Remove-Item` 不能省，避免密碼留在之後的指令裡；不帶密碼的指令（例如問沒有密碼的 Sentinel）前面先加 `Remove-Item Env:REDISCLI_AUTH -ErrorAction SilentlyContinue;`
 
 驗證失敗時 redis-cli 仍然回傳 0，要看輸出判斷：出現 `AUTH failed`、`NOAUTH`、`WRONGPASS`、`Could not connect` 就是沒連上，照第 7 節處理，不要把錯誤訊息當成查詢結果
 
@@ -171,7 +162,7 @@ Sentinel 只負責回報 master 在哪，資料要連到 master（或 replica）
    ```
 
    回兩行，依序是 master 的 IP 與 port
-2. 問 Sentinel 時，照第 2 節的寫法，但用 Sentinel 的密碼變數；這個變數沒有值時，Sentinel 不需要密碼，只執行 `redis-cli ...`（WSL 為 `wsl redis-cli ...`）那段，不要帶 Redis 的密碼
+2. 問 Sentinel 時，照第 2 節的寫法，但用 Sentinel 的密碼變數；這個變數沒有值時，Sentinel 不需要密碼，只執行 `redis-cli ...` 那段，不要帶 Redis 的密碼
 3. 用問到的位址，照第 2 節帶 Redis 的密碼變數連線查詢
 4. 預設連 master；只有使用者要求從 replica 讀時，才改用 `SENTINEL replicas <masterName>`，挑 `flags` 不含 `s_down`、`o_down`、`disconnected` 的 `ip`、`port`；replica 的資料可能稍微落後，`DBSIZE`、`INFO` 也是 replica 自己的值，回報時註明
 5. Sentinel 回的位址連不上時（常見於 Docker／k8s 內部 IP），告訴使用者回報的是哪個位址，請使用者確認網路或改用可連的位址，不要自己猜

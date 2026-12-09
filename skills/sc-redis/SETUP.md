@@ -10,23 +10,23 @@
 
 ### Windows
 
-有 [scoop](https://scoop.sh/) 時（執行 `scoop --version` 確認），用 scoop 裝，PowerShell 直接就能用：
+用 [scoop](https://scoop.sh/) 安裝。先執行 `scoop --version` 確認有沒有 scoop；沒有時，在一般權限（不是系統管理員）的 PowerShell 執行這兩行安裝 scoop：
+
+```powershell
+Set-ExecutionPolicy -ExecutionPolicy RemoteSigned -Scope CurrentUser
+```
+
+```powershell
+Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
+```
+
+有 scoop 之後安裝 redis，裡面包含 redis-cli：
 
 ```powershell
 scoop install redis
 ```
 
-沒有 scoop 時，用 WSL 裡的 Ubuntu 安裝，之後 AI 會透過 `wsl redis-cli` 執行：
-
-```powershell
-wsl sudo apt-get update
-```
-
-```powershell
-wsl sudo apt-get install -y redis-tools
-```
-
-還沒有 WSL 時，先用系統管理員身分的 PowerShell 執行 `wsl --install`，重新開機後再做上面兩行
+裝完 scoop 後，已經開著的 AI 工具可能還找不到 `redis-cli`，重新開啟 AI 工具即可
 
 ### macOS
 
@@ -48,7 +48,7 @@ Fedora／RHEL：
 sudo dnf install -y redis
 ```
 
-裝好後重新執行 `redis-cli --version`（WSL 為 `wsl redis-cli --version`）確認
+裝好後重新執行 `redis-cli --version` 確認
 
 ## 2. 連線設定
 

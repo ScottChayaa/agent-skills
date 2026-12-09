@@ -50,5 +50,5 @@
 ## 注意
 
 - 不支援 Redis Cluster
-- Windows 沒有原生 redis-cli 時，可以裝在 WSL 裡，AI 會透過 `wsl redis-cli` 執行
+- Windows 用 scoop 安裝 redis-cli；沒有 scoop 時，AI 會先引導你安裝 scoop
 - Redis 裡的資料可能含個資，查詢結果只留在對話與你指定的本機檔案
