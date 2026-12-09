@@ -3,7 +3,7 @@ name: skills.sh 稽核檢查
 
 on:
   schedule:
-    - cron: '0 1 * * *' # 台灣時間每天 09:00
+    - cron: '0 1 * * *' # 每天 09:00（UTC+8）
   workflow_dispatch:
 
 permissions:
