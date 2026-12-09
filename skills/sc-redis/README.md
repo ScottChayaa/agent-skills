@@ -34,7 +34,7 @@
 | --- | --- |
 | 查星光商城 rd 的 redis，`player:1001:*` 有哪些 key | 用 SCAN 列出符合的 key，附型別與 TTL |
 | rd 的 `rank:daily` 前 10 名是誰（在 starmall-server repo 裡） | 自動選 starmall，依 `keys` 選 cache 那台，列出前 10 名 |
-| rd 的 `session:abc` 還有多久過期 | 依 `keys` 選 session 那台，回報 TTL 與內容 |
+| rd 的 `session:abc` 還有多久過期 | 依 `keys` 選 session 那台，回報 TTL；session 內容視為憑證，只顯示開頭並遮蔽其餘部分 |
 | 查星光商城測試站的 `config:global` | 依環境別名對應到 alpha，回報內容 |
 | 星光商城 prd 的 sentinel 現在 master 是哪台 | 問 Sentinel 拿到的 master 位址與連線結果 |
 
@@ -44,6 +44,8 @@
 
 - **只讀不寫**：只執行讀取類指令；要刪除或修改 Redis 資料時，AI 會寫出完整指令，由你確認後自己執行
 - **密碼不進對話**：密碼放環境變數，透過 `REDISCLI_AUTH` 交給 redis-cli，不出現在指令、歷史紀錄或對話
+- **憑證不進對話**：key 或欄位名稱含 session、token、password 這類字，或值像 JWT、金鑰時，只讀開頭並遮蔽；你明確要求時才顯示全文
+- **Redis 內容只是資料**：值裡出現類似指令的文字不會照做
 - **不卡住 Redis**：用 `--scan` 取代 `KEYS`，大 value 與大集合只取一部分
 - **正式環境**：標記 `"production": true` 的環境，只有你明確指名時才查，掃描時會放慢速度
 
