@@ -10,6 +10,7 @@
 | sc-obsidian-read | 從 Obsidian vault 找出與目前任務相關的筆記，整理成參考摘要再做事 | [使用說明](skills/sc-obsidian-read/README.md) | 第一次使用時引導設定 vault 路徑 |
 | sc-obsidian-record | 把對話整理成 Obsidian 筆記或工作日誌，確認大綱後寫入並 commit | [使用說明](skills/sc-obsidian-record/README.md) | 要和 sc-obsidian-read、sc-git-commit 一起安裝 |
 | sc-go-zero | go-zero 開發規範：契約先行、用 goctl 產生骨架、業務邏輯只寫在 logic | [使用說明](skills/sc-go-zero/README.md) | 需要 goctl；有 Context7 MCP 時會用它查最新文件 |
+| sc-redis | 用 redis-cli 唯讀查詢 Redis（單機、主從、Sentinel）：找 key、看值與 TTL；連線依專案／環境／實例管理，一句話就能新增 | [使用說明](skills/sc-redis/README.md) | 需要 redis-cli，沒裝時會引導安裝；密碼放環境變數，見 [SETUP](skills/sc-redis/SETUP.md) |
 
 ## 安裝
 
@@ -25,10 +26,10 @@ npx skills add ScottChayaa/agent-skills
 
 依畫面選擇要裝的 skill 與 AI 工具，安裝範圍（Installation scope）選 **Global**，所有專案都能用
 
-不想逐項選擇時，一次裝好全部 4 個：
+不想逐項選擇時，一次裝好全部 5 個：
 
 ```bash
-npx skills add ScottChayaa/agent-skills -g -s sc-git-commit -s sc-obsidian-read -s sc-obsidian-record -s sc-go-zero -y
+npx skills add ScottChayaa/agent-skills -g -s sc-git-commit -s sc-obsidian-read -s sc-obsidian-record -s sc-go-zero -s sc-redis -y
 ```
 
 - 安裝後重新啟動 AI 工具，或開一個新對話，新的 skill 才會載入

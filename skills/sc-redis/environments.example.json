@@ -1,0 +1,63 @@
+{
+  "projects": {
+    "starmall": {
+      "description": "星光商城電商平台",
+      "aliases": ["1234", "星光商城"],
+      "repos": ["starmall-server", "starmall-admin"],
+      "environments": {
+        "rd": {
+          "description": "開發環境，內網，需要連 VPN",
+          "aliases": ["dev", "開發"],
+          "redis": {
+            "cache": { "host": "10.0.0.10", "description": "商品、排行榜快取", "keys": ["product:*", "rank:*"] },
+            "session": { "host": "10.0.0.11", "db": 2, "description": "登入 session", "keys": ["session:*", "token:*"] }
+          }
+        },
+        "alpha": {
+          "description": "QA 與 UAT 共用的測試站",
+          "aliases": ["QA", "UAT", "測試站"],
+          "redis": {
+            "main": { "host": "10.0.2.20", "username": "readonly" }
+          }
+        },
+        "prd": {
+          "description": "正式環境，只能從跳板機連",
+          "production": true,
+          "redis": {
+            "cache": {
+              "sentinel": { "hosts": ["10.0.1.11:26379", "10.0.1.12:26379", "10.0.1.13:26379"], "masterName": "cache" },
+              "description": "商品、排行榜快取",
+              "keys": ["product:*", "rank:*"],
+              "passwordEnv": "SC_REDIS_PASSWORD_STARMALL_PRD"
+            },
+            "session": {
+              "host": "10.0.1.20",
+              "description": "登入 session",
+              "keys": ["session:*", "token:*"],
+              "passwordEnv": "SC_REDIS_PASSWORD_STARMALL_PRD"
+            }
+          }
+        }
+      }
+    },
+    "moonpay": {
+      "description": "月光支付金流服務",
+      "aliases": ["月光支付"],
+      "environments": {
+        "local": {
+          "description": "本機開發用",
+          "aliases": ["本機"],
+          "redis": {
+            "main": { "host": "127.0.0.1", "auth": "none" }
+          }
+        },
+        "cloud": {
+          "description": "雲端託管的測試環境",
+          "redis": {
+            "main": { "host": "redis.example.com", "port": 6380, "tls": true, "sni": "redis.example.com" }
+          }
+        }
+      }
+    }
+  }
+}
