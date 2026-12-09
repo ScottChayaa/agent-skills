@@ -1,0 +1,62 @@
+# 每天查詢 skills.sh 的安全稽核結果，有需要修正的 skill 時開 issue 通知 repo 擁有者
+name: skills.sh 稽核檢查
+
+on:
+  schedule:
+    - cron: '0 1 * * *' # 台灣時間每天 09:00
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency: skill-audits
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # 要完整歷史才能比對每個 skill 的最後修改時間
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      # 結束代碼 1 代表有異常，交給下一步開 issue；2 以上是腳本本身失敗，讓 job 失敗，GitHub 會寄信通知
+      - name: 查詢稽核結果
+        id: audit
+        run: |
+          set +e
+          node scripts/check-skill-audits.mjs --report report.md
+          code=$?
+          if [ "$code" -ge 2 ]; then exit "$code"; fi
+          exit 0
+
+      - name: 同步 issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ANOMALIES: ${{ steps.audit.outputs.anomalies }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          label=skill-audit
+          gh label create "$label" --color B60205 --description "skills.sh 稽核異常" --force
+          number=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+
+          if [ "${ANOMALIES:-0}" -gt 0 ]; then
+            { echo "@$OWNER skills.sh 的稽核有需要修正的 skill，修正並 push 後，等 skills.sh 重新稽核，這個 issue 會自動關閉。"; echo; cat report.md; } > body.md
+            if [ -z "$number" ]; then
+              gh issue create --title "skills.sh 稽核發現需要修正的 skill" --label "$label" --body-file body.md
+            else
+              # 只在結果有變動時更新並留言通知，避免每天重複通知；比對時忽略每次都會變的檢查時間
+              gh issue view "$number" --json body --jq .body > old.md
+              if ! diff -q <(grep -v '^檢查時間' old.md) <(grep -v '^檢查時間' body.md) > /dev/null; then
+                gh issue edit "$number" --body-file body.md
+                gh issue comment "$number" --body "@$OWNER 稽核結果有變動，已更新 issue 內容。"
+              fi
+            fi
+          elif [ -n "$number" ]; then
+            { echo "已經沒有需要修正的 skill，自動關閉。"; echo; cat report.md; } > close.md
+            gh issue close "$number" --comment "$(cat close.md)"
+          fi

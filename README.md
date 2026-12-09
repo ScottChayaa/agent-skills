@@ -56,3 +56,18 @@ npx skills remove --global <skill-name>
 - skill 之間引用檔案時用相對路徑，例如 `../sc-git-commit/SKILL.md`，不寫死安裝位置
 - 新增 skill 後，更新上面的「Skill 清單」
 - 這是公開 repo，不放任何機密；vault 路徑、API Key 這類資料一律存在各自電腦的設定檔或環境變數
+
+## 安全稽核
+
+skills.sh 會對每個 skill 做安全稽核（Gen Agent Trust Hub、Socket、Snyk 等），結果顯示在 `https://skills.sh/ScottChayaa/agent-skills/<skill 名稱>`
+
+- 稽核在 skill 第一次被安裝後幾分鐘內產生；之後修改內容，不會馬上重新稽核，網站上會先顯示舊版的結果
+- `.github/workflows/skill-audits.yml` 每天台灣時間 09:00 檢查一次，有需要修正的 skill 時開一個 `skill-audit` 標籤的 issue 並通知你；全部恢復正常後自動關閉；也可以在 GitHub 的 Actions 頁面手動執行
+- 在本機檢查：`node scripts/check-skill-audits.mjs`
+- 判斷方式：
+
+  | 狀況 | 分類 |
+  | --- | --- |
+  | fail 或 HIGH、CRITICAL，且稽核晚於該 skill 最後一次修改 | 需要修正，會開 issue |
+  | 同上，但修改晚於稽核 | 等待重新稽核，不通知；超過 14 天仍未重新稽核時改列為需要修正 |
+  | warn 或 MEDIUM | 列在報告中參考，不通知 |
