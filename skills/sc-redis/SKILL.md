@@ -117,7 +117,7 @@ $env:REDISCLI_AUTH = [Environment]::GetEnvironmentVariable('SC_REDIS_PASSWORD_ST
 ```
 
 - Windows 上的 Git Bash 讀不到剛設定的使用者環境變數，一律用 PowerShell 寫法
-- PowerShell 顯示的中文是亂碼時，在指令最前面加 `[Console]::OutputEncoding = [Text.Encoding]::UTF8;`
+- 讀到中文的指令，一律在最前面加 `[Console]::OutputEncoding = [Text.Encoding]::UTF8;`：PowerShell 預設用系統碼頁（繁中 Windows 是 cp950）解讀 redis-cli 的輸出，不加的話不只顯示亂碼，經管線存成檔案時內容也會壞掉
 - 指令最後的 `Remove-Item` 不能省，避免密碼留在之後的指令裡；不帶密碼的指令（例如問沒有密碼的 Sentinel）前面先加 `Remove-Item Env:REDISCLI_AUTH -ErrorAction SilentlyContinue;`
 
 驗證失敗時 redis-cli 仍然回傳 0，要看輸出判斷：出現 `AUTH failed`、`NOAUTH`、`WRONGPASS`、`Could not connect` 就是沒連上，照第 7 節處理，不要把錯誤訊息當成查詢結果
@@ -144,6 +144,8 @@ $env:REDISCLI_AUTH = [Environment]::GetEnvironmentVariable('SC_REDIS_PASSWORD_ST
 
    `TTL` 回 `-1` 是永不過期，`-2` 是 key 不存在
 4. **需要更多資料時**：輸出導向檔案，對話裡只看摘要；檔案位置由使用者指定，沒指定時問使用者
+   - Windows 上要保留原始位元組，改用 `cmd /c "redis-cli ... > 檔案"` 導向，不經過 PowerShell 管線；用 PowerShell 管線存檔時，前面一定要加上面的 `OutputEncoding` 設定（`Out-File -Encoding utf8` 在 Windows PowerShell 5.1 會多寫 BOM）
+   - 存好的檔案之後用 Python 讀出來顯示時，加 `PYTHONIOENCODING=utf-8`，否則 Python 會用 cp950 印到主控台，看起來像亂碼；先檢查位元組（例如 `.encode('utf-8').hex()`）再判斷資料是不是真的壞了
 
 ### 可能含憑證的資料
 
