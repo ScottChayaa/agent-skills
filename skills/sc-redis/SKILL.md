@@ -101,6 +101,7 @@ description: Use when the user asks to connect to, look up, inspect or debug dat
 - 不要請使用者把密碼貼進對話
 - 使用者已經貼了密碼時：不要複述、不要使用，也不要寫進指令或檔案；提醒使用者照 SETUP.md 第 3 節改設環境變數，並建議換一組密碼，因為它已經留在對話紀錄裡。查詢時若變數已經有值，則照常用變數繼續；沒有值時，則停下來等使用者設好
 - 先用一行指令只檢查變數有沒有值（例如 `[bool][Environment]::GetEnvironmentVariable('SC_REDIS_PASSWORD_STARMALL_RD_SESSION','User')`、`[ -n "$SC_REDIS_PASSWORD_STARMALL_RD_SESSION" ] && echo 已設定`），不要印出值
+- Linux／macOS 的密碼存在 `~/.config/sc-redis.env`（見 SETUP.md 第 3 節），不要讀取、顯示或搜尋這個檔案；變數沒有值時，請使用者自己檢查
 
 依執行環境選一種寫法，每次執行都要帶上；下例以 `starmall / rd / session` 為例，問 Sentinel 時把變數換成 Sentinel 的密碼變數：
 

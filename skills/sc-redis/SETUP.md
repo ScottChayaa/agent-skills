@@ -107,26 +107,40 @@ Windows（PowerShell），設完不用重開：
 [Environment]::SetEnvironmentVariable("SC_REDIS_PASSWORD_STARMALL_RD_SESSION", [Runtime.InteropServices.Marshal]::PtrToStringBSTR([Runtime.InteropServices.Marshal]::SecureStringToBSTR((Read-Host "貼上 Redis 密碼" -AsSecureString))), "User")
 ```
 
+Linux／macOS 的密碼存在獨立的 `~/.config/sc-redis.env`，權限 600 只有自己讀得到，再由 shell 啟動時載入；不直接寫進 `~/.profile`、`~/.zshenv`，這類檔案通常其他人也讀得到，也常被同步到 dotfiles repo
+
+第一次設定時，先加上載入那一行（只要做一次）：
+
+```bash
+echo '[ -f ~/.config/sc-redis.env ] && . ~/.config/sc-redis.env' >> ~/.profile
+```
+
+macOS（zsh）把 `~/.profile` 換成 `~/.zshenv`
+
+之後每個密碼變數執行一次：
+
 Linux（bash）：
 
 ```bash
-read -rsp "貼上 Redis 密碼：" k && echo "export SC_REDIS_PASSWORD_STARMALL_RD_SESSION='$k'" >> ~/.profile && unset k
+read -rsp "貼上 Redis 密碼：" k && mkdir -p ~/.config && (umask 077; printf 'export SC_REDIS_PASSWORD_STARMALL_RD_SESSION=%q\n' "$k" >> ~/.config/sc-redis.env) && chmod 600 ~/.config/sc-redis.env && unset k
 ```
 
 macOS（zsh）：
 
 ```bash
-read -rs "k?貼上 Redis 密碼：" && echo "export SC_REDIS_PASSWORD_STARMALL_RD_SESSION='$k'" >> ~/.zshenv && unset k
+read -rs "k?貼上 Redis 密碼：" && mkdir -p ~/.config && (umask 077; printf 'export SC_REDIS_PASSWORD_STARMALL_RD_SESSION=%q\n' "$k" >> ~/.config/sc-redis.env) && chmod 600 ~/.config/sc-redis.env && unset k
 ```
 
 Linux 設完要登出桌面再登入，macOS 新開終端機即可；之後**從終端機**啟動 AI 工具，從應用程式選單開的通常讀不到這個變數
 
-密碼含單引號 `'` 時，Linux／macOS 的寫法會失敗，請手動編輯 `~/.profile` 或 `~/.zshenv`
+- 密碼含引號、空白等特殊字元也能照常設定
+- 重新設定同一個變數會多一行，以最後一行為準；可以順手刪掉舊的那行
+- 以前照舊版說明把 `export SC_REDIS_...` 寫在 `~/.profile` 或 `~/.zshenv` 的，請把那幾行搬到 `~/.config/sc-redis.env`，並從原檔刪除
 
 不再使用某台 Redis 時，移除它的變數：
 
 - Windows（PowerShell）：`[Environment]::SetEnvironmentVariable("SC_REDIS_PASSWORD_STARMALL_RD_SESSION", $null, "User")`
-- Linux／macOS：刪掉 `~/.profile` 或 `~/.zshenv` 裡對應的 `export` 那一行
+- Linux／macOS：刪掉 `~/.config/sc-redis.env` 裡對應的 `export` 那一行
 
 ## 4. 驗證
 
